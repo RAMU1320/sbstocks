@@ -9,7 +9,24 @@ const portfolioRoutes = require('./routes/portfolio');
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:3000', credentials: true }));
+// Allow the configured production URL, localhost dev, and any Vercel
+// preview deployment for this project (e.g. sbstocks-<hash>-<team>.vercel.app).
+const allowedOrigins = [
+  process.env.CLIENT_URL || 'http://localhost:3000',
+  'http://localhost:3000',
+];
+const vercelPreviewPattern = /^https:\/\/sbstocks-[a-z0-9]+-ramu1320s-projects\.vercel\.app$/;
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin) || vercelPreviewPattern.test(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true,
+}));
 app.use(express.json());
 
 // Routes
